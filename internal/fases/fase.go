@@ -44,12 +44,11 @@ func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 	for _, posicao := range listaPosicoes.Inimigos {
 
 		//realocar caso a posição nao seja valida
-		box = f.mapa.PegarPosicaoValida(rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 64, Height: 64})
-		log.Printf("posicionando inimigo para %f %f", box.X, box.Y)
 
+		log.Printf("posicionando inimigo para %f %f", box.X, box.Y)
 		f.AdicionarInimigo(
 			entidades.NovoInimigo(
-				box,
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 64, Height: 64},
 				f.atlas,
 			),
 		)
@@ -57,17 +56,20 @@ func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 
 	for _, posicao := range listaPosicoes.Itens {
 		// verifica se olocal não esta fora do mapa
-		box = f.mapa.PegarPosicaoValida(rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32})
-		log.Printf("posicionando item em %f %f", box.X, box.Y)
 
+		log.Printf("posicionando item em %f %f", box.X, box.Y)
 		f.AdicionarItem(
 			entidades.NovoItem(
-				box,
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
 				f.atlas,
 			),
 		)
 	}
 	return nil
+}
+
+func (f *Fase) PegarPosicaoValida(box rl.Rectangle) rl.Rectangle {
+	return f.mapa.PegarPosicaoValida(box)
 }
 
 // limpar dados da fase
@@ -89,11 +91,13 @@ func (f *Fase) NumItens() int {
 	return len(f.itens)
 }
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {
+	inimigo.Box = f.PegarPosicaoValida(inimigo.Box)
 	f.inimigos = append(f.inimigos, inimigo)
 
 }
 
 func (f *Fase) AdicionarItem(item *entidades.Item) {
+	item.Box = f.PegarPosicaoValida(item.Box)
 	f.itens = append(f.itens, item)
 
 }
@@ -111,24 +115,25 @@ func (f *Fase) checarColisoesEntidades[T entidades.IColidivel](lista []T, ator *
 	return colisao
 }
 
-func (f *Fase) ChecarColisoes(ator *entidades.Jogador) bool {
+func (f *Fase) ChecarColisoes(ator *entidades.Jogador) {
 
 	f.checarColisoesEntidades(f.inimigos, &ator.Personagem)
 	f.checarColisoesEntidades(f.itens, &ator.Personagem)
 
-	// checar colisoes com o mapa
-	var colisao bool = false
-	if f.mapa.ChecarColisao(ator.Box) {
-		ator.DesfazerMovimento()
-		colisao = true
-	}
 	// checar colisoes dos inimigos com o mapa
 	for i := range f.inimigos {
 		if f.mapa.ChecarColisao(f.inimigos[i].Box) {
 			f.inimigos[i].DesfazerMovimento()
 		}
 	}
-	return colisao
+
+	// checar colisoes com o mapa
+
+	if f.mapa.ChecarColisao(ator.Box) {
+		ator.DesfazerMovimento()
+
+	}
+
 }
 
 func (f *Fase) Controle(alvo *entidades.Jogador) {

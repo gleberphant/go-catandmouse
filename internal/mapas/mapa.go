@@ -6,6 +6,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	tm "github.com/gleberphant/go-carregar-tilemap"
+	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 )
 
@@ -14,6 +15,10 @@ type Mapa struct {
 	textura                *rl.Texture2D
 	tilesize               int
 	MaxX, MaxY, MinX, MinY float32
+	TileAtivo              struct {
+		Col int
+		Row int
+	}
 }
 
 func NovoMapa(arquivo string) (*Mapa, error) {
@@ -26,6 +31,8 @@ func NovoMapa(arquivo string) (*Mapa, error) {
 }
 
 func (m *Mapa) Carregar(arquivo string) error {
+
+	rl.TraceLog(rl.LogInfo, "Carrando maptile")
 
 	err := m.Tilemap.Load(arquivo)
 
@@ -87,28 +94,44 @@ func (m *Mapa) PegarListaItens() []entidades.Objeto {
 
 func (m *Mapa) ChecarColisao(box rl.Rectangle) bool {
 
+	// verifica se está dentro do mapa/ se for a borda do mapa colide
 	if box.X < m.MinX || box.X > m.MaxX || box.Y < m.MinY || box.Y > m.MaxY {
 
 		return true
 	}
 
-	//procura layer muro
+	// procura layer muro
 	for _, layer := range m.Tilemap.Layer {
 
 		if layer.Name != "muros" {
 			continue
 		}
 
-		//achou layer muro
+		// pega coluna e linha dentro da matriz do tilemap
+
 		col := int(box.X / float32(m.tilesize))
 		row := int(box.Y / float32(m.tilesize))
 		index := (row * layer.Width) + col
 
+		m.TileAtivo.Col = col
+		m.TileAtivo.Row = row
+
+		// se valor for zero então não há muro; vazio não tem colisão
 		if layer.Data[index] == 0 {
 			return false
-		} else {
-			return true
 		}
+
+		// se diferente de zero então há objeto,
+
+		//checar colisao com o objeto
+
+		return true
+		// return rl.CheckCollisionCircles(
+		// 	rl.Vector2{X: box.X, Y: box.Y}, // alvo
+		// 	float32(m.tilesize/2),
+		// 	rl.Vector2{X: float32(col*m.tilesize + m.tilesize), Y: float32(row*m.tilesize + m.tilesize)}, // muro col
+		// 	float32(m.tilesize/2),
+		// )
 
 	}
 
@@ -169,13 +192,41 @@ func (m *Mapa) Desenhar() {
 				0,
 				rl.White)
 
-			// rl.DrawText(strconv.Itoa(id), int32(destX), int32(destY), 10, rl.Yellow)
-			// rl.DrawRectangleLines(
-			// 	dest.ToInt32().X,
-			// 	dest.ToInt32().Y,
-			// 	dest.ToInt32().Width,
-			// 	dest.ToInt32().Height,
-			// 	rl.Lime)
+			// debug
+
+			//rl.DrawText(strconv.Itoa(id), int32(destX), int32(destY), 10, rl.Yellow)
+			if config.GC.Debug {
+				rl.DrawRectangleLines(
+					dest.ToInt32().X,
+					dest.ToInt32().Y,
+					dest.ToInt32().Width,
+					dest.ToInt32().Height,
+					rl.Lime)
+
+				rl.DrawCircleLines(
+					dest.ToInt32().X,
+					dest.ToInt32().Y,
+					2,
+					rl.Red)
+			}
+
+		}
+
+		//desenha ativo para fins de debug
+		if config.GC.Debug {
+			rl.DrawRectangle(
+				int32(m.TileAtivo.Col*m.tilesize),
+				int32(m.TileAtivo.Row*m.tilesize),
+				int32(m.tilesize),
+				int32(m.tilesize),
+				rl.Red)
+
+			// coordeanda do tile ativo
+			rl.DrawCircle(
+				int32(m.TileAtivo.Col*m.tilesize),
+				int32(m.TileAtivo.Row*m.tilesize),
+				2,
+				rl.Orange)
 
 		}
 	}

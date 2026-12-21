@@ -20,17 +20,10 @@ func main() {
 		config.Versao = strings.TrimSpace(versaoArquivo) + "-dev"
 	}
 
-	//configurar RAYLIB
-	var gc = config.GameConfig{
-		LarguraTela: 1024,
-		AlturaTela:  768,
-		Debug:       true,
-	}
-
 	// inicializa raylib
 	rl.SetTraceLogLevel(rl.LogDebug)
 	rl.TraceLog(rl.LogDebug, "main(): INICIANDO RAYLIB ")
-	rl.InitWindow(int32(gc.LarguraTela), int32(gc.AlturaTela), "GO CAT AND MOUSE")
+	rl.InitWindow(int32(config.GC.LarguraTela), int32(config.GC.AlturaTela), "GO CAT AND MOUSE")
 	rl.SetTargetFPS(60)
 
 	defer func() {
@@ -52,7 +45,7 @@ func main() {
 		Vitoria:         true,
 	}
 
-	if gc.Debug {
+	if config.GC.Debug {
 		dt.ProximaCenaTipo = cenas.MENU
 	}
 
@@ -63,7 +56,7 @@ func main() {
 
 		// fabricar a cena
 		rl.TraceLog(rl.LogDebug, "main()for(): - Fabricando Cena : [%s]", dt.ProximaCenaTipo)
-		cenaAtual, err := cenas.FabricarCena(&gc, &dt, &progresso)
+		cenaAtual, err := cenas.FabricarCena(&config.GC, &dt, &progresso)
 		if err != nil {
 			rl.TraceLog(rl.LogError, "Erro Fabricar ao Cena: [%s]", err.Error())
 			break

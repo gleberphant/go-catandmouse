@@ -51,8 +51,13 @@ func (c *cenaBase) ControleEntradas() {
 	}
 
 	//debug proxima cena
-	if rl.IsKeyPressed(rl.KeyEnter) && c.gc.Debug {
+	if rl.IsKeyPressed(rl.KeyEnter) && config.GC.Debug {
 		c.sairDaCena = true
+
+	}
+
+	if rl.IsKeyPressed(rl.KeyF1) {
+		config.GC.Debug = !config.GC.Debug
 
 	}
 

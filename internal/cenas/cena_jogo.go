@@ -44,7 +44,7 @@ func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 		jogador: entidades.NovoJogador(rl.NewRectangle(32, 32, 24, 24), nil),
 		fase:    fases.NovaFase(),
 		camera: rl.Camera2D{
-			Offset:   rl.Vector2{X: float32(gc.LarguraTela / 2), Y: float32(gc.AlturaTela / 2)},
+			Offset:   rl.Vector2{X: float32(config.GC.LarguraTela / 2), Y: float32(config.GC.AlturaTela / 2)},
 			Rotation: 0.0,
 			Zoom:     1.0,
 		},
@@ -54,22 +54,27 @@ func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 }
 
 func (c *cenaJogo) Carregar() error {
-	_ = c.cenaBase.Carregar()
+	err := c.cenaBase.Carregar()
+	if err != nil {
+		rl.TraceLog(rl.LogFatal, "Error %s", err.Error())
+	}
+
 	rl.TraceLog(rl.LogDebug, "Carregar Fase Nivel: %d ", c.progresso.NivelAtual)
 	c.atlas = sprites.NovoAtlas("./recursos/", "sprite-atlas.json")
 
 	//c.fase = fases.NovaFase()
-	_ = c.fase.Carregar(c.progresso.NivelAtual, c.atlas)
+	err = c.fase.Carregar(c.progresso.NivelAtual, c.atlas)
+	if err != nil {
+		rl.TraceLog(rl.LogFatal, "Error %s", err.Error())
+	}
 
 	c.jogador.Carregar(c.atlas)
 
-	for c.fase.ChecarColisoes(c.jogador) {
-		c.jogador.SetPosicao(
-			float32(rl.GetRandomValue(10, 800)),
-			float32(rl.GetRandomValue(10, 800)),
-		)
-
-	}
+	c.jogador.SetPosicao(
+		float32(rl.GetRandomValue(10, 800)),
+		float32(rl.GetRandomValue(10, 800)),
+	)
+	c.jogador.Box = c.fase.PegarPosicaoValida(c.jogador.Box)
 
 	c.jogador.Pontos = c.progresso.Pontuacao
 	c.camera.Target = c.jogador.Posicao()
@@ -144,7 +149,7 @@ func (c *cenaJogo) ControleEntradas() {
 	c.cenaBase.ControleEntradas()
 
 	// simula vitoria para debug
-	if c.gc.Debug {
+	if config.GC.Debug {
 		if rl.IsKeyPressed(rl.KeyBackspace) {
 			rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
 			c.pause = false
@@ -270,7 +275,7 @@ func (c *cenaJogo) telaJogo() {
 	// desenhar a fase e os inimigos
 
 	// debug
-	if c.gc.Debug {
+	if config.GC.Debug {
 		c.debugCameraEVisao(&c.camera, c.jogador.RaioVisao)
 	}
 

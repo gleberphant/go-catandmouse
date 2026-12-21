@@ -5,6 +5,7 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
@@ -170,14 +171,7 @@ func (o *Personagem) Atualizar(frameTime float32) {
 
 func (o *Personagem) Desenhar() {
 
-	// sombra do personagem; serve para demarcar area de colisao tb
-	rl.DrawCircleLines(
-		o.Box.ToInt32().X,
-		o.Box.ToInt32().Y,
-		o.Box.Width,
-		rl.Gray,
-	)
-
+	o.DesenharSombra()
 	atlas := o.atlas
 
 	frame, ok := atlas.AtlasDados.Frames[o.animacao.ChaveAtlas()]
@@ -213,6 +207,38 @@ func (o *Personagem) Desenhar() {
 
 	o.desenhaEfeitos()
 
+	// debug
+
+	//desenha area de colisão
+
+	if config.GC.Debug {
+		areaColisao := o.AreaColisao()
+		rl.DrawCircleLines(
+			areaColisao.ToInt32().X,
+			areaColisao.ToInt32().Y,
+			areaColisao.Width,
+			rl.Green,
+		)
+		//centro
+		rl.DrawCircle(
+			areaColisao.ToInt32().X-1,
+			areaColisao.ToInt32().Y-1,
+			2,
+			rl.Green,
+		)
+	}
+
+}
+
+func (o *Personagem) DesenharSombra() {
+
+	// sombra do personagem; serve para demarcar area de colisao tb
+	rl.DrawCircle(
+		o.Box.ToInt32().X,
+		o.Box.ToInt32().Y,
+		o.Box.Width,
+		rl.Gray,
+	)
 }
 
 // / desenha efeitos de status

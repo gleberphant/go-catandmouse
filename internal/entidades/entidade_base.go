@@ -52,17 +52,24 @@ func (b *Objeto) AreaColisao() rl.Rectangle {
 }
 
 func (b *Objeto) ChecarColisao(alvo IColidivel) bool {
-	return rl.CheckCollisionRecs(
-		alvo.AreaColisao(),
-		b.AreaColisao(),
+
+	return rl.CheckCollisionCircles(
+		rl.Vector2{X: alvo.AreaColisao().X, Y: alvo.AreaColisao().Y},
+		alvo.AreaColisao().Width, //raio1
+		rl.Vector2{X: b.AreaColisao().X, Y: b.AreaColisao().Y},
+		b.AreaColisao().Width, //raio2
 	)
+	// return rl.CheckCollisionRecs(
+	// 	alvo.AreaColisao(),
+	// 	b.AreaColisao(),
+	// )
 }
 
 func (b *Objeto) Sombra() {
-	rl.DrawCircleLines(
+	rl.DrawCircle(
 		int32(b.Box.X),
 		int32(b.Box.Y),
-		8,
-		rl.Yellow,
+		b.Box.Width/2,
+		rl.Gray,
 	)
 }

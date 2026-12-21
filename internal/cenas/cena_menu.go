@@ -119,8 +119,8 @@ func (c *cenaMenu) DesenhoCena() {
 	rl.BeginDrawing()
 	rl.ClearBackground(c.corFundo)
 	rl.DrawText("GO CAT AND MOUSE ", 20, 100, 60, rl.White)
-	rl.DrawText("Feito por : Handerson Gleber", 20, int32(c.gc.AlturaTela-90), 20, rl.White)
-	rl.DrawText("Versao : "+c.versao, 20, int32(c.gc.AlturaTela-60), 20, rl.White)
+	rl.DrawText("Feito por : Handerson Gleber", 20, int32(config.GC.AlturaTela-90), 20, rl.White)
+	rl.DrawText("Versao : "+c.versao, 20, int32(config.GC.AlturaTela-60), 20, rl.White)
 
 	for i := range c.opcoes {
 		corTexto := rl.White
