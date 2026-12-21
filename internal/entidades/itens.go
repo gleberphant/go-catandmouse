@@ -2,6 +2,7 @@ package entidades
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/globals"
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
@@ -24,19 +25,11 @@ func (i *Item) Atualizar(dt float32) {}
 func (i *Item) Desenhar() {
 
 	atlas := i.atlas
-	rl.DrawCircle(
-		i.Box.ToInt32().X,
-		i.Box.ToInt32().Y,
-		i.Box.Width/2,
-		rl.Gray,
-	)
+	i.Sombra()
 
 	chave := i.sprite
 
 	frame := atlas.AtlasDados.Frames[chave]
-
-	//i.Box.Width = frame.Frame.W / 2
-	//i.Box.Height = frame.Frame.H / 2
 
 	var origin = rl.Vector2{
 		X: frame.Frame.W / 4,
@@ -46,9 +39,12 @@ func (i *Item) Desenhar() {
 	var dest = rl.Rectangle{
 		X:      i.Box.X,
 		Y:      i.Box.Y,
-		Width:  i.Box.Width,
-		Height: i.Box.Height,
+		Width:  frame.Frame.W / 2,
+		Height: frame.Frame.H / 2,
 	}
+
+	//i.Box.Width = frame.Frame.W / 3
+	//i.Box.Height = frame.Frame.H / 3
 
 	rl.DrawTexturePro(*atlas.AtlasTextura,
 		rl.Rectangle{X: frame.Frame.X, Y: frame.Frame.Y, Width: frame.Frame.W, Height: frame.Frame.H}, //source,
@@ -57,5 +53,10 @@ func (i *Item) Desenhar() {
 		0,        //rotacao
 		rl.White, //tint
 	)
+
+	//desenha area de colisão
+	if globals.GC.Debug {
+		i.desenharDebug()
+	}
 
 }

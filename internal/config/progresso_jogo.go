@@ -1,10 +1,6 @@
 package config
 
-type GameConfig struct {
-	LarguraTela int
-	AlturaTela  int
-	Debug       bool
-}
+// estrutura do progresso
 
 type ProgressoJogo struct {
 	Pontuacao  int

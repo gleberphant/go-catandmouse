@@ -5,6 +5,7 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"github.com/gleberphant/go-cat-and-mouse/internal/globals"
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
@@ -170,14 +171,7 @@ func (o *Personagem) Atualizar(frameTime float32) {
 
 func (o *Personagem) Desenhar() {
 
-	// sombra do personagem; serve para demarcar area de colisao tb
-	rl.DrawCircleLines(
-		o.Box.ToInt32().X,
-		o.Box.ToInt32().Y,
-		o.Box.Width,
-		rl.Gray,
-	)
-
+	o.Sombra()
 	atlas := o.atlas
 
 	frame, ok := atlas.AtlasDados.Frames[o.animacao.ChaveAtlas()]
@@ -199,8 +193,8 @@ func (o *Personagem) Desenhar() {
 		Height: frame.Frame.H,
 	}
 
-	o.Box.Width = frame.Frame.W / 2
-	o.Box.Height = frame.Frame.H / 2
+	//o.Box.Width = frame.Frame.W / 2
+	//o.Box.Height = frame.Frame.H / 2
 
 	rl.DrawTexturePro(
 		*atlas.AtlasTextura,
@@ -212,6 +206,13 @@ func (o *Personagem) Desenhar() {
 	)
 
 	o.desenhaEfeitos()
+
+	// debug
+
+	//desenha area de colisão
+	if globals.GC.Debug {
+		o.desenharDebug()
+	}
 
 }
 

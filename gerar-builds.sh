@@ -23,7 +23,7 @@ fi
 
 PATCH=$((PATCH + 1))
 VERSION="${MAJOR}.${MINOR}.${PATCH}"
-LDFLAGS="-X github.com/gleberphant/go-cat-and-mouse/internal/config.Versao=${VERSION}"
+LDFLAGS="-X github.com/gleberphant/go-cat-and-mouse/internal/globals.Versao=${VERSION}"
 
 echo "Gerando build versão v${VERSION}..."
 

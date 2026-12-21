@@ -52,17 +52,43 @@ func (b *Objeto) AreaColisao() rl.Rectangle {
 }
 
 func (b *Objeto) ChecarColisao(alvo IColidivel) bool {
-	return rl.CheckCollisionRecs(
-		alvo.AreaColisao(),
-		b.AreaColisao(),
+
+	return rl.CheckCollisionCircles(
+		rl.Vector2{X: alvo.AreaColisao().X, Y: alvo.AreaColisao().Y},
+		alvo.AreaColisao().Width, //raio1
+		rl.Vector2{X: b.AreaColisao().X, Y: b.AreaColisao().Y},
+		b.AreaColisao().Width, //raio2
 	)
+	// return rl.CheckCollisionRecs(
+	// 	alvo.AreaColisao(),
+	// 	b.AreaColisao(),
+	// )
 }
 
 func (b *Objeto) Sombra() {
-	rl.DrawCircleLines(
-		int32(b.Box.X),
-		int32(b.Box.Y),
-		8,
-		rl.Yellow,
+	rl.DrawCircleGradient(
+		rl.Vector2{X: b.Box.X, Y: b.Box.Y},
+		b.Box.Width,
+		rl.Black,
+		rl.ColorAlpha(rl.Black, 0),
 	)
+}
+
+func (b *Objeto) desenharDebug() {
+
+	areaColisao := b.AreaColisao()
+	rl.DrawCircleLines(
+		areaColisao.ToInt32().X,
+		areaColisao.ToInt32().Y,
+		areaColisao.Width,
+		rl.Green,
+	)
+	//centro
+	rl.DrawCircle(
+		areaColisao.ToInt32().X-1,
+		areaColisao.ToInt32().Y-1,
+		2,
+		rl.Green,
+	)
+
 }

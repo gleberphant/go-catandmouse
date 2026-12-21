@@ -6,7 +6,7 @@
  "name":"mapset64",
  "spacing":0,
  "tilecount":204,
- "tiledversion":"1.11.2",
+ "tiledversion":"1.12.2",
  "tileheight":64,
  "tiles":[
         {
