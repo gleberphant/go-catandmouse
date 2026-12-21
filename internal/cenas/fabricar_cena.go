@@ -6,21 +6,21 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 )
 
-func FabricarCena(gc *config.GameConfig, dto *DadosTransicao, progresso *config.ProgressoJogo) (ICena, error) {
+func FabricarCena(dto *DadosTransicao, progresso *config.ProgressoJogo) (ICena, error) {
 
-	if gc == nil || dto == nil || progresso == nil {
+	if dto == nil || progresso == nil {
 		return nil, fmt.Errorf("Contexto do jogo não pode ser nulo")
 	}
 
 	switch dto.ProximaCenaTipo {
 	case INTRO:
-		return novaCenaIntro(gc, dto, progresso)
+		return novaCenaIntro(dto, progresso)
 	case MENU:
-		return novaCenaMenu(gc, dto, progresso)
+		return novaCenaMenu(dto, progresso)
 	case JOGO:
-		return novaCenaJogo(gc, dto, progresso)
+		return novaCenaJogo(dto, progresso)
 	case GAMEOVER:
-		return novaCenaGameOver(gc, dto, progresso)
+		return novaCenaGameOver(dto, progresso)
 	default:
 		return nil, fmt.Errorf("tipo de cena desconhecido: %s", dto.ProximaCenaTipo)
 	}

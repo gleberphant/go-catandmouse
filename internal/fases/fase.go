@@ -40,15 +40,15 @@ func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 
 	// carregar itens e inimigos
 	listaPosicoes := carregarDadosFase(nivel)
-	var box rl.Rectangle
+
 	for _, posicao := range listaPosicoes.Inimigos {
 
 		//realocar caso a posição nao seja valida
+		log.Printf("posicionando inimigo em %f %f", posicao.X, posicao.Y)
 
-		log.Printf("posicionando inimigo para %f %f", box.X, box.Y)
 		f.AdicionarInimigo(
 			entidades.NovoInimigo(
-				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 64, Height: 64},
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
 				f.atlas,
 			),
 		)
@@ -57,10 +57,11 @@ func (f *Fase) Carregar(nivel int, atlas *sprites.Atlas) error {
 	for _, posicao := range listaPosicoes.Itens {
 		// verifica se olocal não esta fora do mapa
 
-		log.Printf("posicionando item em %f %f", box.X, box.Y)
+		log.Printf("posicionando item em %f %f", posicao.X, posicao.Y)
+
 		f.AdicionarItem(
 			entidades.NovoItem(
-				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 32, Height: 32},
+				rl.Rectangle{X: posicao.X, Y: posicao.Y, Width: 24, Height: 24},
 				f.atlas,
 			),
 		)
@@ -90,6 +91,7 @@ func (f *Fase) NumInimigos() int {
 func (f *Fase) NumItens() int {
 	return len(f.itens)
 }
+
 func (f *Fase) AdicionarInimigo(inimigo *entidades.Inimigo) {
 	inimigo.Box = f.PegarPosicaoValida(inimigo.Box)
 	f.inimigos = append(f.inimigos, inimigo)

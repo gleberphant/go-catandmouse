@@ -66,10 +66,29 @@ func (b *Objeto) ChecarColisao(alvo IColidivel) bool {
 }
 
 func (b *Objeto) Sombra() {
-	rl.DrawCircle(
-		int32(b.Box.X),
-		int32(b.Box.Y),
-		b.Box.Width/2,
-		rl.Gray,
+	rl.DrawCircleGradient(
+		rl.Vector2{X: b.Box.X, Y: b.Box.Y},
+		b.Box.Width,
+		rl.Black,
+		rl.ColorAlpha(rl.Black, 0),
 	)
+}
+
+func (b *Objeto) desenharDebug() {
+
+	areaColisao := b.AreaColisao()
+	rl.DrawCircleLines(
+		areaColisao.ToInt32().X,
+		areaColisao.ToInt32().Y,
+		areaColisao.Width,
+		rl.Green,
+	)
+	//centro
+	rl.DrawCircle(
+		areaColisao.ToInt32().X-1,
+		areaColisao.ToInt32().Y-1,
+		2,
+		rl.Green,
+	)
+
 }

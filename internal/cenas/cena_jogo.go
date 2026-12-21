@@ -9,6 +9,7 @@ import (
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
 	"github.com/gleberphant/go-cat-and-mouse/internal/fases"
+	"github.com/gleberphant/go-cat-and-mouse/internal/globals"
 	"github.com/gleberphant/go-cat-and-mouse/internal/sprites"
 )
 
@@ -30,21 +31,20 @@ type cenaJogo struct {
 	atlas        *sprites.Atlas
 }
 
-func novaCenaJogo(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaJogo, error) {
+func novaCenaJogo(dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaJogo, error) {
 
 	dt.ProximaCenaTipo = GAMEOVER
 	return &cenaJogo{
 		cenaBase: cenaBase{
 			cenaTipo:  JOGO,
 			corFundo:  rl.Green,
-			gc:        gc,
 			dt:        dt,
 			progresso: progresso,
 		},
 		jogador: entidades.NovoJogador(rl.NewRectangle(32, 32, 24, 24), nil),
 		fase:    fases.NovaFase(),
 		camera: rl.Camera2D{
-			Offset:   rl.Vector2{X: float32(config.GC.LarguraTela / 2), Y: float32(config.GC.AlturaTela / 2)},
+			Offset:   rl.Vector2{X: float32(globals.GC.LarguraTela / 2), Y: float32(globals.GC.AlturaTela / 2)},
 			Rotation: 0.0,
 			Zoom:     1.0,
 		},
@@ -149,7 +149,7 @@ func (c *cenaJogo) ControleEntradas() {
 	c.cenaBase.ControleEntradas()
 
 	// simula vitoria para debug
-	if config.GC.Debug {
+	if globals.GC.Debug {
 		if rl.IsKeyPressed(rl.KeyBackspace) {
 			rl.TraceLog(rl.LogDebug, "VITORIA !! Proxima Fase >> ")
 			c.pause = false
@@ -275,7 +275,7 @@ func (c *cenaJogo) telaJogo() {
 	// desenhar a fase e os inimigos
 
 	// debug
-	if config.GC.Debug {
+	if globals.GC.Debug {
 		c.debugCameraEVisao(&c.camera, c.jogador.RaioVisao)
 	}
 

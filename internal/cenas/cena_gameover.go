@@ -9,7 +9,7 @@ type cenaGameOver struct {
 	cenaBase
 }
 
-func novaCenaGameOver(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaGameOver, error) {
+func novaCenaGameOver(dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaGameOver, error) {
 	var cor rl.Color
 
 	switch dt.Vitoria {
@@ -27,7 +27,6 @@ func novaCenaGameOver(gc *config.GameConfig, dt *DadosTransicao, progresso *conf
 		cenaBase: cenaBase{
 			cenaTipo:   GAMEOVER,
 			corFundo:   cor,
-			gc:         gc,
 			dt:         dt,
 			progresso:  progresso,
 			sairDaCena: false,
@@ -36,7 +35,7 @@ func novaCenaGameOver(gc *config.GameConfig, dt *DadosTransicao, progresso *conf
 }
 
 func (c *cenaGameOver) ControleEntradas() {
-
+	c.cenaBase.ControleEntradas()
 	if rl.WindowShouldClose() || rl.IsKeyPressed(rl.KeyEscape) {
 		c.sairDaCena = true
 		c.dt.ProximaCenaTipo = SAIR

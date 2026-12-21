@@ -3,6 +3,7 @@ package cenas
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
+	"github.com/gleberphant/go-cat-and-mouse/internal/globals"
 )
 
 type cenaBase struct {
@@ -12,7 +13,6 @@ type cenaBase struct {
 	cenaTipo CenaTipo
 	corFundo rl.Color
 
-	gc        *config.GameConfig
 	dt        *DadosTransicao
 	progresso *config.ProgressoJogo
 	fonte     rl.Font
@@ -51,13 +51,13 @@ func (c *cenaBase) ControleEntradas() {
 	}
 
 	//debug proxima cena
-	if rl.IsKeyPressed(rl.KeyEnter) && config.GC.Debug {
-		c.sairDaCena = true
+	// if rl.IsKeyPressed(rl.KeyEnter) && globals.GC.Debug {
+	// 	c.sairDaCena = true
 
-	}
+	// }
 
 	if rl.IsKeyPressed(rl.KeyF1) {
-		config.GC.Debug = !config.GC.Debug
+		globals.GC.Debug = !globals.GC.Debug
 
 	}
 

@@ -2,28 +2,32 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
+
+	"fmt"
+	"runtime/debug"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/cenas"
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
+	"github.com/gleberphant/go-cat-and-mouse/internal/globals"
 )
 
 //go:embed VERSION
-var versaoArquivo string
+var arquivosEmbutidos embed.FS
 
 // função principal que executa a aplicação
 func main() {
 
-	if config.Versao == "" {
-		config.Versao = strings.TrimSpace(versaoArquivo) + "-dev"
-	}
+	// define versao do jogo conforme valor embutido
+	globals.Versao = PegarVersao(&arquivosEmbutidos)
+	fmt.Println("Cat nd Mouse Versão:", globals.Versao)
 
 	// inicializa raylib
 	rl.SetTraceLogLevel(rl.LogDebug)
 	rl.TraceLog(rl.LogDebug, "main(): INICIANDO RAYLIB ")
-	rl.InitWindow(int32(config.GC.LarguraTela), int32(config.GC.AlturaTela), "GO CAT AND MOUSE")
+	rl.InitWindow(int32(globals.GC.LarguraTela), int32(globals.GC.AlturaTela), "GO CAT AND MOUSE")
 	rl.SetTargetFPS(60)
 
 	defer func() {
@@ -45,7 +49,7 @@ func main() {
 		Vitoria:         true,
 	}
 
-	if config.GC.Debug {
+	if globals.GC.Debug {
 		dt.ProximaCenaTipo = cenas.MENU
 	}
 
@@ -56,7 +60,7 @@ func main() {
 
 		// fabricar a cena
 		rl.TraceLog(rl.LogDebug, "main()for(): - Fabricando Cena : [%s]", dt.ProximaCenaTipo)
-		cenaAtual, err := cenas.FabricarCena(&config.GC, &dt, &progresso)
+		cenaAtual, err := cenas.FabricarCena(&dt, &progresso)
 		if err != nil {
 			rl.TraceLog(rl.LogError, "Erro Fabricar ao Cena: [%s]", err.Error())
 			break
@@ -99,5 +103,32 @@ func main() {
 		}
 
 	}
+
+}
+func PegarVersao(arquivosEmbutidos *embed.FS) string {
+
+	var versao = globals.Versao
+
+	if versao == "" {
+		bytes, err := arquivosEmbutidos.ReadFile("VERSION")
+		if err != nil {
+			panic(err)
+		}
+
+		versao = strings.TrimSpace(string(bytes))
+	}
+
+	var gitcommit string = ""
+	info, ok := debug.ReadBuildInfo()
+	if ok {
+		for _, setting := range info.Settings {
+			if setting.Key == "vcs.revision" {
+				gitcommit = setting.Value
+				break
+
+			}
+		}
+	}
+	return "v" + versao + "- build (" + gitcommit + ")"
 
 }

@@ -6,8 +6,9 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	tm "github.com/gleberphant/go-carregar-tilemap"
-	"github.com/gleberphant/go-cat-and-mouse/internal/config"
+
 	"github.com/gleberphant/go-cat-and-mouse/internal/entidades"
+	"github.com/gleberphant/go-cat-and-mouse/internal/globals"
 )
 
 type Mapa struct {
@@ -195,7 +196,7 @@ func (m *Mapa) Desenhar() {
 			// debug
 
 			//rl.DrawText(strconv.Itoa(id), int32(destX), int32(destY), 10, rl.Yellow)
-			if config.GC.Debug {
+			if globals.GC.Debug {
 				rl.DrawRectangleLines(
 					dest.ToInt32().X,
 					dest.ToInt32().Y,
@@ -212,23 +213,6 @@ func (m *Mapa) Desenhar() {
 
 		}
 
-		//desenha ativo para fins de debug
-		if config.GC.Debug {
-			rl.DrawRectangle(
-				int32(m.TileAtivo.Col*m.tilesize),
-				int32(m.TileAtivo.Row*m.tilesize),
-				int32(m.tilesize),
-				int32(m.tilesize),
-				rl.Red)
-
-			// coordeanda do tile ativo
-			rl.DrawCircle(
-				int32(m.TileAtivo.Col*m.tilesize),
-				int32(m.TileAtivo.Row*m.tilesize),
-				2,
-				rl.Orange)
-
-		}
 	}
 
 }

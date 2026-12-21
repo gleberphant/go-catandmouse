@@ -5,6 +5,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"github.com/gleberphant/go-cat-and-mouse/internal/config"
+	"github.com/gleberphant/go-cat-and-mouse/internal/globals"
 )
 
 const (
@@ -27,13 +28,12 @@ type cenaMenu struct {
 	versao     string
 }
 
-func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaMenu, error) {
+func novaCenaMenu(dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaMenu, error) {
 	dt.ProximaCenaTipo = JOGO
 	return &cenaMenu{
 		cenaBase: cenaBase{
 			cenaTipo:  MENU,
 			corFundo:  rl.Blue,
-			gc:        gc,
 			dt:        dt,
 			progresso: progresso,
 		},
@@ -45,7 +45,7 @@ func novaCenaMenu(gc *config.GameConfig, dt *DadosTransicao, progresso *config.P
 func (c *cenaMenu) Carregar() error {
 	err := c.cenaBase.Carregar()
 
-	c.versao = config.PegarVersao()
+	c.versao = globals.Versao
 	rl.TraceLog(rl.LogDebug, "Versão: %s", c.versao)
 	if err != nil {
 		return err
@@ -78,7 +78,7 @@ func (c *cenaMenu) Carregar() error {
 }
 
 func (c *cenaMenu) ControleEntradas() {
-
+	c.cenaBase.ControleEntradas()
 	if rl.IsKeyPressed(rl.KeyUp) {
 		//c.indexOpcao = max(0, c.indexOpcao-1)
 		c.indexOpcao = (c.indexOpcao + len(c.opcoes) - 1) % len(c.opcoes)
@@ -119,8 +119,8 @@ func (c *cenaMenu) DesenhoCena() {
 	rl.BeginDrawing()
 	rl.ClearBackground(c.corFundo)
 	rl.DrawText("GO CAT AND MOUSE ", 20, 100, 60, rl.White)
-	rl.DrawText("Feito por : Handerson Gleber", 20, int32(config.GC.AlturaTela-90), 20, rl.White)
-	rl.DrawText("Versao : "+c.versao, 20, int32(config.GC.AlturaTela-60), 20, rl.White)
+	rl.DrawText("Feito por : Handerson Gleber", 20, int32(globals.GC.AlturaTela-90), 20, rl.White)
+	rl.DrawText("Versao : "+c.versao, 20, int32(globals.GC.AlturaTela-60), 20, rl.White)
 
 	for i := range c.opcoes {
 		corTexto := rl.White

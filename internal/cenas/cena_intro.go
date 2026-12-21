@@ -9,14 +9,13 @@ type cenaIntro struct {
 	cenaBase
 }
 
-func novaCenaIntro(gc *config.GameConfig, dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaIntro, error) {
+func novaCenaIntro(dt *DadosTransicao, progresso *config.ProgressoJogo) (*cenaIntro, error) {
 	dt.ProximaCenaTipo = MENU
 
 	return &cenaIntro{
 		cenaBase: cenaBase{
 			cenaTipo:  INTRO,
 			corFundo:  rl.Gray,
-			gc:        gc,
 			dt:        dt,
 			progresso: progresso,
 		},
